@@ -77,6 +77,10 @@ git checkout -b <linear-branch-name>
 
   Read the ports; the `84xx/85xx/200xx` offsets are convention, not a rule. Never stand up a new `tailscale serve` — it bypasses caddy's compression and leaves a stray mapping. Never enable Funnel; every mapping is tailnet-only. A backend-only stack has no `.caddy` file, and "no URL" is then the correct answer.
 
+- **Browser testing uses Chrome, never Chromium.** Use the
+  `mcp__claude-in-chrome__*` tools (the user's Chrome). Do not use
+  `mcp__chrome-devtools__*` or launch Chromium/headless browsers.
+
 ## 7. Communication
 
 **This is an accessibility requirement, not a style preference.**
