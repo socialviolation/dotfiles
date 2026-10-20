@@ -28,3 +28,8 @@ require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+o.window({ class = "^Emulator$", title = "^Android Emulator.*" }, {
+  float = true,
+  center = true,
+  size = { 405, 900 },
+})
