@@ -17,6 +17,7 @@
 
 # devstack local service config (machine-specific)
 devstack.service.yaml
+devstack.service.yaml.bak
 *.local.js
 
 # python bytecode
@@ -28,3 +29,5 @@ __pycache__/
 
 # omarchy shell config (Spotify plugin writes listening history into it)
 .config/omarchy/shell.json
+**/.claude/settings.json
+**/.mcp.json
