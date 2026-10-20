@@ -115,3 +115,9 @@
 	email = nick+weeb@southfoundry.co
 [include]
   path = .gitconfig.user
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
