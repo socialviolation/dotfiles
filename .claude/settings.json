@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/home/nick/.claude/hooks/herdr-agent-state.sh' session",
+            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
             "timeout": 10
           }
         ]
@@ -46,7 +46,7 @@
           },
           {
             "type": "command",
-            "command": "/home/nick/.config/herdr/claude-context-token.py"
+            "command": "$HOME/.config/herdr/claude-context-token.py"
           }
         ]
       }
@@ -57,7 +57,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/nick/.config/herdr/claude-context-token.py"
+            "command": "$HOME/.config/herdr/claude-context-token.py"
           }
         ]
       },
@@ -66,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/nick/.claude/hooks/no-comments-diff.py"
+            "command": "$HOME/.claude/hooks/no-comments-diff.py"
           }
         ]
       }
@@ -77,7 +77,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/nick/.claude/hooks/no-comments.py"
+            "command": "$HOME/.claude/hooks/no-comments.py"
           }
         ]
       },
@@ -86,7 +86,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/nick/.claude/hooks/memcap-guard.sh",
+            "command": "$HOME/.claude/hooks/memcap-guard.sh",
             "timeout": 10,
             "statusMessage": "Checking memory cap"
           }

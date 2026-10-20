@@ -5,6 +5,7 @@ payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty' 2>/dev/null)
 [ -n "$cmd" ] || exit 0
 
+command -v systemd-run >/dev/null || exit 0
 case "$cmd" in *systemd-run*) exit 0 ;; esac
 
 RISKY='(^|[;&|( ])(pytest|uv run|mise run (test|broker|fixture|explain|compare)|python[0-9.]* -m pytest)|scripts/(repro|compare_paths)\.py'
