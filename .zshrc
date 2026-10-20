@@ -18,7 +18,8 @@ export SAVEHIST=10000
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_FIND_NO_DUPS
 
-export PATH=$HOME/bin:/usr/local/bin:/snap/bin:/opt/bin:$PATH 
+export PATH=$HOME/bin:/usr/local/bin:/snap/bin:/opt/bin:$PATH
+typeset -U path PATH
 . "$HOME/.powerlevel10k/powerlevel10k.zsh-theme"
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
@@ -73,7 +74,6 @@ alias gcpc="gcp checkpoint"
 alias sc='sesh connect $(sesh list | fzf)'
 alias cc="claude --dangerously-skip-permissions"
 alias ccor="claude-or --dangerously-skip-permissions"
-export ANTHROPIC_AUTH_TOKEN="$(< $HOME/.config/openrouter/key)"
 
 function ts() {
     local accounts account
@@ -92,7 +92,6 @@ function ts() {
 }
 source <(kubectl completion zsh)
 
-[[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
 
 # Load user-specific config if it exists
 [[ -f ~/.zshrc.user ]] && source ~/.zshrc.user
@@ -106,3 +105,8 @@ export AGENT_DEPLOY_TARGET=host
 
 # Hermes Agent — ensure ~/.local/bin is on PATH
 export PATH="$HOME/.local/bin:$PATH"
+
+[ -f "/home/nick/.local/share/vastai/env.sh" ] && . "/home/nick/.local/share/vastai/env.sh"  # vastai shell setup
+
+# opencode
+export PATH=/home/nick/.opencode/bin:$PATH
