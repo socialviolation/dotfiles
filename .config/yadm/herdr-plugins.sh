@@ -8,6 +8,7 @@ set -uo pipefail
 
 # yadm hooks run non-interactive, where ~/.local/bin (herdr's home) may be absent from PATH.
 export PATH="$HOME/.local/bin:$PATH"
+unset GIT_DIR GIT_WORK_TREE
 
 declare -A HERDR_PLUGINS=(
     ["herdr.collie"]="AltanS/collie"
