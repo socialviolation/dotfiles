@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# claude-tmux-notify <action> [session_name]
+# Actions:
+#   add      - mark current pane as idle (⏸), called from Stop hook
+#   active   - mark current pane as active (▶), called from UserPromptSubmit hook
+#   remove   - clear marker for current pane, called from SessionStart hook
+#   dismiss  - remove idle markers for a named session, called from sesh picker
+
+ACTION="${1:-add}"
+DIR="/tmp/claude-waiting"
+
+_pane_key() {
+    local session window
+    session=$(tmux display-message -t "$TMUX_PANE" -p '#{session_name}' 2>/dev/null) || return 1
+    window=$(tmux display-message -t "$TMUX_PANE" -p '#{window_index}' 2>/dev/null) || return 1
+    local key="${session}__w${window}"
+    echo "${key//\//_}"
+}
+
+case "$ACTION" in
+    add|active)
+        [ -n "$TMUX_PANE" ] || exit 0
+        KEY=$(_pane_key) || exit 0
+        SESSION=$(tmux display-message -t "$TMUX_PANE" -p '#{session_name}' 2>/dev/null)
+        WIN_NAME=$(tmux display-message -t "$TMUX_PANE" -p '#{window_name}' 2>/dev/null)
+        STATUS=$( [ "$ACTION" = "active" ] && echo "active" || echo "idle" )
+        mkdir -p "$DIR"
+        printf '%s|%s|%s\n' "$SESSION" "$WIN_NAME" "$STATUS" > "$DIR/$KEY"
+        ;;
+    remove)
+        [ -n "$TMUX_PANE" ] || exit 0
+        KEY=$(_pane_key) || exit 0
+        rm -f "$DIR/$KEY"
+        ;;
+    dismiss)
+        # Remove idle (⏸) markers for a named session; leave active (▶) ones
+        SESSION_TARGET="${2:-$1}"
+        [ -n "$SESSION_TARGET" ] || exit 0
+        PATTERN="${DIR}/${SESSION_TARGET//\//_}__w"*
+        for f in $PATTERN; do
+            [ -f "$f" ] || continue
+            IFS='|' read -r _ _ status < "$f"
+            [ "$status" = "idle" ] && rm -f "$f"
+        done
+        ;;
+esac
