@@ -73,7 +73,6 @@ alias gcp='_gcp'
 alias gcpc="gcp checkpoint"
 alias sc='sesh connect $(sesh list | fzf)'
 alias cc="claude --dangerously-skip-permissions"
-alias ccor="claude-or --dangerously-skip-permissions"
 
 function ts() {
     local accounts account
@@ -110,3 +109,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # opencode
 export PATH=/home/nick/.opencode/bin:$PATH
+
+if [[ -n $SSH_TTY && -z $WAYLAND_DISPLAY && -S /run/user/$UID/wayland-1 ]]; then
+  export WAYLAND_DISPLAY=wayland-1
+fi
