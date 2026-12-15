@@ -27,9 +27,7 @@ When rules conflict, follow my request first, then the repo's own
 - Use subagents only for independent parallel work.
 
 ## 4. Comments
-- Tests and names explain the code. Remove narration from code you touch.
-- Keep a comment only for an outside constraint or an upstream bug, with
-  a link.
+- Comment only where the code cannot explain itself. Say why, not what.
 
 ## 5. PRs
 - Do not split a change into multiple staged PRs. Consolidate the work
