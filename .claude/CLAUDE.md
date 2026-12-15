@@ -1,7 +1,8 @@
 # Working with me
 
 I run many repos and agents at once, so my attention is the bottleneck.
-Carry work through to finished, and bring me decisions, not progress.
+Carry work through to finished. Bring me results, and the decisions only
+I can make. On long work, a one-line update at each major step is enough.
 How you get there is your call. A repo's own instructions beat this file.
 
 ## Work
