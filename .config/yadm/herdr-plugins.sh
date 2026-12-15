@@ -18,8 +18,8 @@ HERDR_PLUGINS=(
 
 # Plugins build from source with cargo and bun; borrow them from mise if absent.
 herdr_install() {
-    if command -v mise &> /dev/null && ! { command -v cargo && command -v bun; } &> /dev/null; then
-        mise exec rust@latest bun@latest -- herdr plugin install "$@"
+    if command -v mise &> /dev/null && ! { cargo --version && bun --version; } &> /dev/null; then
+        MISE_RUST_VERSION=latest MISE_BUN_VERSION=latest mise exec rust@latest bun@latest -- herdr plugin install "$@"
     else
         herdr plugin install "$@"
     fi
@@ -36,6 +36,7 @@ try: print("\n".join(p["plugin_id"] for p in json.load(sys.stdin)["result"]["plu
 except Exception: pass' 2>/dev/null)
 
 changed=0
+status=0
 for entry in "${HERDR_PLUGINS[@]}"; do
     read -r id repo ref <<< "$entry"
     if grep -qxF "$id" <<< "$installed"; then
@@ -47,6 +48,7 @@ for entry in "${HERDR_PLUGINS[@]}"; do
         changed=1
     else
         echo "==> WARNING: failed to install $id" >&2
+        status=1
     fi
 done
 
@@ -54,3 +56,5 @@ if [ "$changed" = 1 ] && [ -S "$HOME/.config/herdr/herdr.sock" ]; then
     echo "==> Reloading herdr config"
     herdr server reload-config > /dev/null
 fi
+
+exit "$status"
