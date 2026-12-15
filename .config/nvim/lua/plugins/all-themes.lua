@@ -1,4 +1,6 @@
 return {
+  { "bjarneo/aether.nvim", lazy = true, priority = 1000 },
+  { "bjarneo/hackerman.nvim", lazy = true, priority = 1000 },
   -- Load all theme plugins but don't apply them
   -- This ensures all colorschemes are available for hot-reloading
   {

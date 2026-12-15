@@ -49,10 +49,15 @@ else
     fi
     # tool:command, installed only when the command is missing
     for t in bat:bat direnv:direnv eza:eza fd:fd fzf:fzf github-cli:gh jq:jq lazygit:lazygit \
-        neovim:nvim ripgrep:rg sesh:sesh zoxide:zoxide; do
-        has "${t#*:}" || try mise use -g -y "${t%%:*}"
+        neovim:nvim ripgrep:rg github:joshmedeski/sesh:sesh zoxide:zoxide; do
+        has "${t##*:}" || try mise use -g -y "${t%:*}"
     done
 fi
+
+# nvim's language servers need these to install
+for t in go:go node:npm; do
+    has "${t##*:}" || try mise use -g -y "${t%:*}"
+done
 
 if ! has uv; then
     log "Installing uv"
@@ -77,11 +82,9 @@ fi
 try bash "$HOME/.config/yadm/herdr-plugins.sh"
 has herdr && has claude && try herdr integration install claude
 
-# nvim's theme.lua links to omarchy state, which only exists on omarchy
-theme="$HOME/.local/state/omarchy/current/theme/neovim.lua"
-if ! has omarchy && [ ! -e "$theme" ]; then
-    mkdir -p "$(dirname "$theme")"
-    echo 'return {}' > "$theme"
+if has nvim; then
+    log "Installing nvim plugins"
+    try nvim --headless "+Lazy! restore" +qa
 fi
 
 fonts="$HOME/.local/share/fonts"

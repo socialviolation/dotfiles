@@ -4,8 +4,9 @@
 
 -- Buffer delete and move to previous
 vim.keymap.set("n", "W", function()
+  local buf = vim.api.nvim_get_current_buf()
   require("bufferline.commands").cycle(-1)
-  vim.cmd("bd #")
+  Snacks.bufdelete(buf)
 end, { desc = "Delete buffer and go to previous" })
 -- Unbind arrow keys in normal and visual modes (but allow in insert mode)
 vim.keymap.set({ "n", "v" }, "<Up>", "<Nop>", { desc = "Disable up arrow" })
