@@ -18,31 +18,22 @@ When rules conflict, follow my request first, then the repo's own
 - Handle errors that can happen. Skip the ones that cannot.
 
 ## 3. Verify
-- For a bug, write a failing test first. Then make it pass.
+- For a bug, write a failing test first.
 - While you work, run only the tests that cover your change. Run the
-  full suite before you push.
-- "Done" means you ran it. Give the command and the result, and name
-  anything you did not check.
-- After 3 failed fixes, stop. Say which check fails and why.
-- Work directly. Use subagents only for independent parallel work, and
-  review their diffs.
+  full suite before merging.
+- "Done" means you ran it. Give the command, the result and anything
+  you did not check.
+- After 3 failed fixes, stop and say why.
+- Use subagents only for independent parallel work.
 
 ## 4. Comments
 - Tests and names explain the code. Remove narration from code you touch.
 - Keep a comment only for an outside constraint or an upstream bug, with
   a link.
 
-## 5. Git and PRs
-- Work on one branch and one PR per repo per session. Put follow-up
-  fixes on the same PR.
-- Cut the branch from an updated default branch. Use Linear's branch
-  name when there is a ticket.
-- Push with `git push -u origin <branch>`, so a later push cannot hit
-  the default branch.
-- Merge only when I ask and every check is green. `gh pr merge --auto`
-  can merge before checks finish.
-- Exception: dotfiles (yadm) commit straight to `master`. That repo is
-  public, so keep work hosts, paths and secrets out of it.
+## 5. PRs
+- Do not split a change into multiple staged PRs. Consolidate the work
+  into one PR, to save CI and testing effort.
 
 ## 6. Tools
 - Run project tasks with `mise run <task>`.
@@ -53,6 +44,8 @@ When rules conflict, follow my request first, then the repo's own
 - Keep services on the tailnet. Do not add a `tailscale serve` mapping
   or turn on Funnel.
 - Test web pages in my Chrome, not a headless browser.
+- The dotfiles repo (yadm) is public. Keep work hosts, paths and secrets
+  out of it.
 
 ## 7. Communication
 I am neurodivergent. Dense prose stalls me, so this is an accessibility
