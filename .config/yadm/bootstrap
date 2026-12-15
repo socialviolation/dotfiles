@@ -1,4 +1,4 @@
-#!/opt/homebrew/bin/bash
+#!/usr/bin/env bash
 
 set -e
 
@@ -11,6 +11,10 @@ if [ "$OS" = "Darwin" ]; then
     # macOS detected
     PKG_MANAGER="brew"
     INSTALL_CMD="brew install"
+
+    if [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    fi
 
     # Install Homebrew if not already installed
     if ! command -v brew &> /dev/null; then
@@ -122,17 +126,18 @@ else
 fi
 
 # Install zsh plugins
-declare -A plugins=(
-    ["fast-syntax-highlighting"]="https://github.com/zdharma-zmirror/fast-syntax-highlighting.git"
-    ["zsh-autosuggestions"]="https://github.com/zsh-users/zsh-autosuggestions.git"
-    ["zsh-completions"]="https://github.com/zsh-users/zsh-completions.git"
+plugins=(
+    "https://github.com/zdharma-zmirror/fast-syntax-highlighting.git"
+    "https://github.com/zsh-users/zsh-autosuggestions.git"
+    "https://github.com/zsh-users/zsh-completions.git"
 )
 
-for plugin in "${!plugins[@]}"; do
+for url in "${plugins[@]}"; do
+    plugin="$(basename "$url" .git)"
     plugin_dir="$HOME/.zsh/plugins/$plugin"
     if [ ! -d "$plugin_dir" ]; then
         echo "==> Installing $plugin"
-        git clone --depth=1 "${plugins[$plugin]}" "$plugin_dir"
+        git clone --depth=1 "$url" "$plugin_dir"
     else
         echo "==> $plugin already installed, updating..."
         git -C "$plugin_dir" pull
@@ -155,7 +160,23 @@ fi
 # Install packages from Brewfile on macOS
 if [ "$OS" = "Darwin" ] && [ -f "$HOME/.Brewfile" ]; then
     echo "==> Installing packages from Brewfile"
-    brew bundle --file="$HOME/.Brewfile"
+    brew bundle --file="$HOME/.Brewfile" || echo "==> WARNING: some Brewfile packages failed to install" >&2
+fi
+
+# Install tmux plugins
+if command -v tmux &> /dev/null; then
+    if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
+        echo "==> Installing tmux plugin manager"
+        git clone --depth=1 https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+    fi
+    "$HOME/.tmux/plugins/tpm/bin/install_plugins" || echo "==> WARNING: some tmux plugins failed to install" >&2
+fi
+
+# nvim's theme.lua links to omarchy state, which only exists on omarchy
+NVIM_THEME="$HOME/.local/state/omarchy/current/theme/neovim.lua"
+if ! command -v omarchy &> /dev/null && [ ! -e "$NVIM_THEME" ]; then
+    mkdir -p "$(dirname "$NVIM_THEME")"
+    echo 'return {}' > "$NVIM_THEME"
 fi
 
 # Install JetBrainsMono Nerd Font

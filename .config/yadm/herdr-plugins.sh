@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Declarative herdr plugin set. herdr has no manifest/sync verb of its own, so
-# this is the source of truth: plugin_id -> "owner/repo[ ref]".
+# this is the source of truth: "plugin_id owner/repo[ ref]".
 # Sourced by yadm bootstrap (fresh machine) and hooks/post_pull (config updates).
 
 set -uo pipefail
@@ -10,11 +10,20 @@ set -uo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 unset GIT_DIR GIT_WORK_TREE
 
-declare -A HERDR_PLUGINS=(
-    ["herdr.collie"]="AltanS/collie"
-    ["herdr-file-viewer"]="smarzban/herdr-file-viewer"
-    ["herdr-navigator"]="thanhdat77/herdr-navigator v0.3.3"
+HERDR_PLUGINS=(
+    "herdr.collie AltanS/collie"
+    "herdr-file-viewer smarzban/herdr-file-viewer"
+    "herdr-navigator thanhdat77/herdr-navigator v0.3.3"
 )
+
+# Plugins build from source with cargo and bun; borrow them from mise if absent.
+herdr_install() {
+    if command -v mise &> /dev/null && ! { command -v cargo && command -v bun; } &> /dev/null; then
+        mise exec rust@latest bun@latest -- herdr plugin install "$@"
+    else
+        herdr plugin install "$@"
+    fi
+}
 
 if ! command -v herdr &> /dev/null; then
     echo "==> herdr not installed, skipping plugins (curl -fsSL https://herdr.dev/install.sh | sh)"
@@ -27,14 +36,14 @@ try: print("\n".join(p["plugin_id"] for p in json.load(sys.stdin)["result"]["plu
 except Exception: pass' 2>/dev/null)
 
 changed=0
-for id in "${!HERDR_PLUGINS[@]}"; do
+for entry in "${HERDR_PLUGINS[@]}"; do
+    read -r id repo ref <<< "$entry"
     if grep -qxF "$id" <<< "$installed"; then
         echo "==> $id already installed"
         continue
     fi
-    read -r repo ref <<< "${HERDR_PLUGINS[$id]}"
     echo "==> Installing $id from $repo${ref:+ @$ref}"
-    if herdr plugin install "$repo" ${ref:+--ref "$ref"} --yes; then
+    if herdr_install "$repo" ${ref:+--ref "$ref"} --yes; then
         changed=1
     else
         echo "==> WARNING: failed to install $id" >&2
