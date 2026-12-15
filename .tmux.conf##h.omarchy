@@ -82,7 +82,6 @@ set -g @plugin 'tmux-plugins/tmux-sensible'
 set -g @plugin 'christoomey/vim-tmux-navigator'
 set -g @plugin 'catppuccin/tmux'
 set -g @plugin 'tmux-plugins/tmux-yank'
-set -g @plugin 'joshmedeski/t-smart-tmux-session-manager'
 
 set -g @plugin 'jkhas8/tmux-paste-image'
 set -g @paste-image-key 'P'

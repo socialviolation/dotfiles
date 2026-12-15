@@ -1,13 +1,3 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
-autoload -Uz compinit
-compinit
-
 ### ZSH HOME
 export ZSH=$HOME/.zsh
 
@@ -26,7 +16,14 @@ typeset -U path PATH
 source $ZSH/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
 source $ZSH/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
 fpath=($ZSH/plugins/zsh-completions/src $fpath)
-rm -f ~/.zcompdump; compinit
+autoload -Uz compinit
+fresh_dump=(~/.zcompdump(N.mh-24))
+if (( $#fresh_dump )); then
+  compinit -C
+else
+  compinit && touch ~/.zcompdump
+fi
+unset fresh_dump
 
 eval "$(mise activate zsh)"
 export _ZO_EXCLUDE_DIRS='**/.*:**/.*/**'
@@ -42,13 +39,14 @@ export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border'
 export FZF_CTRL_T_OPTS="
   --preview 'bat -n --color=always {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"
+(( $+commands[pbcopy] )) && clip=pbcopy || clip=wl-copy
 export FZF_CTRL_R_OPTS="
   --preview 'echo {}' --preview-window up:3:hidden:wrap
   --bind 'ctrl-/:toggle-preview'
-  --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort'
+  --bind 'ctrl-y:execute-silent(echo -n {2..} | $clip)+abort'
   --color header:italic
   --header 'Press CTRL-Y to copy command into clipboard'"
-export FZF_ALT_C_OPTS="--preview 'tree -C {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always {}'"
 export FZF_COMPLETION_OPTS='--border --info=inline'
 
 function _gcp() {
@@ -90,8 +88,7 @@ function ts() {
     [[ -z "$account" ]] && return 1
     tailscale switch "$account"
 }
-source <(kubectl completion zsh)
-
+(( $+commands[kubectl] )) && source <(kubectl completion zsh)
 
 # Load user-specific config if it exists
 [[ -f ~/.zshrc.user ]] && source ~/.zshrc.user
@@ -103,16 +100,10 @@ source <(kubectl completion zsh)
 export AGENT_ORG=southfoundry
 export AGENT_DEPLOY_TARGET=host
 
-# Hermes Agent — ensure ~/.local/bin is on PATH
-export PATH="$HOME/.local/bin:$PATH"
+[[ -f "$HOME/.local/share/vastai/env.sh" ]] && source "$HOME/.local/share/vastai/env.sh"
 
-[ -f "/home/nick/.local/share/vastai/env.sh" ] && . "/home/nick/.local/share/vastai/env.sh"  # vastai shell setup
-
-# opencode
-export PATH=/home/nick/.opencode/bin:$PATH
+path=($HOME/.opencode/bin(N) $HOME/.local/bin $path)
 
 if [[ -n $SSH_TTY && -z $WAYLAND_DISPLAY && -S /run/user/$UID/wayland-1 ]]; then
   export WAYLAND_DISPLAY=wayland-1
 fi
-
-. "$HOME/.local/bin/env"
