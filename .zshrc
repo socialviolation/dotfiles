@@ -93,13 +93,6 @@ function ts() {
 # Load user-specific config if it exists
 [[ -f ~/.zshrc.user ]] && source ~/.zshrc.user
 
-# OpenClaw Completion
-[[ -f "$HOME/.openclaw/completions/openclaw.zsh" ]] && source "$HOME/.openclaw/completions/openclaw.zsh"
-
-# Agent Registry identity
-export AGENT_ORG=southfoundry
-export AGENT_DEPLOY_TARGET=host
-
 [[ -f "$HOME/.local/share/vastai/env.sh" ]] && source "$HOME/.local/share/vastai/env.sh"
 
 path=($HOME/.opencode/bin(N) $HOME/.local/bin $path)

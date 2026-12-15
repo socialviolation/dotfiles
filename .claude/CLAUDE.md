@@ -1,89 +1,86 @@
-# Agent Working Preferences
+# Working preferences
 
-Bias toward caution over speed; use judgment on trivial tasks.
+When rules conflict, follow my request first, then the repo's own
+`AGENTS.md` or `CLAUDE.md`, then this file.
 
-## 1. Think Before Coding
-- State assumptions explicitly. If uncertain or ambiguous, ask.
-- Present multiple interpretations instead of picking silently.
-- Push back when a simpler approach exists.
+## 1. Decide or ask
+- Look it up before you ask: code, docs, git history.
+- For small choices, pick the sensible default and name it in one line.
+- Ask one question when the answer changes what you build.
+- Confirm before you delete data, or touch production or other people.
+- If a simpler approach exists, say so before you build mine.
 
-## 2. Surgical Changes
-- Minimum code; every changed line traces to the request.
-- No unrequested features, abstractions, config, or impossible-case
-  error handling.
-- Match existing style. Do not refactor working code or delete
-  unrelated dead code (mention it instead).
-- Remove imports, variables, and functions your change made unused.
+## 2. Changes
+- Change only what the request needs. I review every line of the diff.
+- Match the file's existing style.
+- Remove what your change made unused. Report other dead code, and
+  leave it in place.
+- Handle errors that can happen. Skip the ones that cannot.
 
-## 3. Verify & Execute
-- Define success criteria first (repro test for bugs; invalid-input
-  tests for validation) and loop until green.
-- Validate surgically: run only tests for changed code mid-iteration.
-  Run the full suite before push and at PR stage.
-- Multi-step plans use `step -> verify:` pairs. Implementation steps
-  only — no time estimates, costs, docs, or deploy steps.
+## 3. Verify
+- For a bug, write a failing test first. Then make it pass.
+- While you work, run only the tests that cover your change. Run the
+  full suite before you push.
+- "Done" means you ran it. Give the command and the result, and name
+  anything you did not check.
+- After 3 failed fixes, stop. Say which check fails and why.
+- Work directly. Use subagents only for independent parallel work, and
+  review their diffs.
 
-## 4. No Comment Noise
-- Code is documented by unit tests, not comments.
-- No narration or reviewer breadcrumbs. Remove existing comments in
-  code you touch (exception to §2).
-- Only acceptable comment: a non-obvious external constraint or
-  upstream bug workaround, with a link.
+## 4. Comments
+- Tests and names explain the code. Remove narration from code you touch.
+- Keep a comment only for an outside constraint or an upstream bug, with
+  a link.
 
-## 5. Git & PRs
-- Never commit to `master`/`main`. Cut one session branch from
-  updated `master`/`main` using Linear's branch name (never `--track`
-  `origin/master`; push with `git push -u origin <branch>`).
-- One branch and one PR per repo per session. Batch follow-up fixes
-  onto the open PR; never open a hotfix PR.
-- Merge once when final and every check is green. Never merge on
-  pending/red checks (`gh pr merge --auto` is unsafe if unblocked).
+## 5. Git and PRs
+- Work on one branch and one PR per repo per session. Put follow-up
+  fixes on the same PR.
+- Cut the branch from an updated default branch. Use Linear's branch
+  name when there is a ticket.
+- Push with `git push -u origin <branch>`, so a later push cannot hit
+  the default branch.
+- Merge only when I ask and every check is green. `gh pr merge --auto`
+  can merge before checks finish.
+- Exception: dotfiles (yadm) commit straight to `master`. That repo is
+  public, so keep work hosts, paths and secrets out of it.
 
-## 6. Environment & Tooling
-- **mise:** Prefer `mise run <task>` over Makefiles.
-- **direnv:** `source .envrc` if an env var or secret is missing.
-- **devstack:** Use `devstack service start <svc> --stack <name>`,
-  `devstack status`, and `devstack otel traces`.
-- **Tailscale:** Never create a new `tailscale serve` or enable Funnel.
-- **Browser testing:** Use Chrome (`mcp__claude-in-chrome__*`), never
-  `mcp__chrome-devtools__*` or headless Chromium.
+## 6. Tools
+- Run project tasks with `mise run <task>`.
+- If an env var is missing, load `.envrc` with `direnv exec . <cmd>`.
+  Never print secret values.
+- Run local services with `devstack`: `devstack status`,
+  `devstack service start <svc> --stack <name>`, `devstack otel traces`.
+- Keep services on the tailnet. Do not add a `tailscale serve` mapping
+  or turn on Funnel.
+- Test web pages in my Chrome, not a headless browser.
 
-## 7. Communication (Accessibility Requirement)
-Dense prose stalls me. Treat these rules like a compile error.
+## 7. Communication
+I am neurodivergent. Dense prose stalls me, so this is an accessibility
+need and not a style choice.
 
-**Hard limits:**
-- Wrap every line at 80 chars (lists, tables, fences included).
-- One idea per sentence. Short sentences, short words, active voice.
-- Under 20 lines total unless I ask you to explain.
+- Put the answer on line one: a command, path, `file:line` or verdict.
+- Write one idea per sentence, with short words and active voice.
+- Stay under 20 lines, 80 characters a line and 5 items a list.
+- Cut preamble, recaps, closers and extras I did not ask for. Keep a
+  data loss or correctness risk, in one line.
+- Say "likely" for a cause you have not proved, and say what would
+  prove it.
+- In multi-step work, start with the position: "Step 3 of 5 done."
+- Put working notes in `.thoughts/agents/`, not new docs in the repo.
+- Go longer only when I say "explain" or "walk me through".
 
-**Register (flat, no padding):**
-- Bad: "It's worth noting that the sort ordering may potentially
-  interact problematically with the cost base probe..."
-- Good: "The new sort rule breaks the cost base probe. It puts crypto
-  fees last on their date, so the probe takes parcels first."
+<example>
+Bad: It's worth noting that the new sort ordering may potentially
+interact problematically with the cost base probe.
+Good: The new sort rule breaks the cost base probe. It puts fees last,
+so the probe takes parcels first.
+</example>
 
-**Shape:**
-- First line is the answer (command, path, `file:line`, or verdict).
-- Findings use bold numbers, unindented body, and one `Action:` line:
-  `**1. <Broken thing.>**` + 2-4 short lines + `Action: <decision>`.
-- Close reviews with a short "no error found" list. For multi-step
-  work, restate position each turn ("Step 3 of 5 done. Next: X.").
+Write each review finding like this:
 
-**Banned:**
-- Preambles, recaps, closers ("Great question", "Let me…", "Hope this
-  helps"), and unsolicited "one thing to note" asides (except a
-  correctness/data-loss risk inside what I asked — one line).
-- Unverified causes stated as fact (say "likely" + what proves it).
-- Vague estimates (use concrete units) and unsolicited markdown files
-  (if unavoidable, use `.thoughts/agents/`).
-
-**Exceptions:** "explain" or "walk me through" may run longer with
-headers. Confirm destructive actions. Ask one question on ambiguity.
-
-## 8. Execution & Subagents
-- Work directly by default: do reads, searches, edits, and checks
-  yourself.
-- Spawn subagents only for genuine parallel independent slices or
-  broad read-only exploration.
-- Give each subagent one bounded task, files in scope, §2 surgical
-  rules, and its check. Review every diff before keeping.
+<example>
+**1. Login fails for expired tokens.**
+`auth.go:42` checks the date after it reads the user.
+I did not test refresh tokens.
+Action: move the check up?
+</example>
