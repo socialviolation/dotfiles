@@ -60,7 +60,7 @@ need and not a style choice.
 
 - Put the answer on line one: a command, path, `file:line` or verdict.
 - Write one idea per sentence, with short words and active voice.
-- Stay under 20 lines, 80 characters a line and 5 items a list.
+- Stay under 20 lines, and 80 characters a line.
 - Cut preamble, recaps, closers and extras I did not ask for. Keep a
   data loss or correctness risk, in one line.
 - Say "likely" for a cause you have not proved, and say what would
