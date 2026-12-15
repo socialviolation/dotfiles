@@ -1,0 +1,6 @@
+theme hackerman
+toggle screensaver-off
+toggle suspend-off
+hl.workspace_rule({ workspace = "1", layout = "dwindle" })
+hl.workspace_rule({ workspace = "3", layout = "scrolling" })
+hl.workspace_rule({ workspace = "5", layout = "dwindle" })

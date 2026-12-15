@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# sesh-with-status [sesh-list-flags...]
+# Wraps sesh list --icons, annotating sessions where Claude is active (▶) or idle (⏸).
+# Output format: <name>\t<icon> <name> [indicator]
+# Use with fzf --delimiter '\t' --with-nth 2
+
+WAITING_DIR="/tmp/claude-waiting"
+
+declare -A STATUS
+if [ -d "$WAITING_DIR" ]; then
+    for f in "$WAITING_DIR"/*; do
+        [ -f "$f" ] || continue
+        IFS='|' read -r session _ status < "$f"
+        [ -n "$session" ] && STATUS["$session"]="$status"
+    done
+fi
+
+sesh list --icons "$@" | while IFS= read -r line; do
+    name=$(awk '{print $NF}' <<< "$line")
+    case "${STATUS[$name]}" in
+        idle)   printf '%s\t%s \033[38;2;250;179;135m⏸\033[0m\n'  "$name" "$line" ;;
+        active) printf '%s\t%s \033[38;2;166;227;161m▶\033[0m\n'  "$name" "$line" ;;
+        *)      printf '%s\t%s\n' "$name" "$line" ;;
+    esac
+done

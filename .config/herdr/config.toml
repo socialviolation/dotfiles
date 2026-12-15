@@ -14,6 +14,9 @@ overlay0 = "#7d8798"
 subtext0 = "#c3cbd9"
 
 [ui]
+tab_bar_right = [
+  { type = "command", command = "~/.config/herdr/devstack-status.sh", interval_seconds = 5, timeout_seconds = 2 },
+]
 agent_panel_sort = "priority"
 
 show_agent_labels_on_pane_borders = true

@@ -29,6 +29,7 @@ fpath=($ZSH/plugins/zsh-completions/src $fpath)
 rm -f ~/.zcompdump; compinit
 
 eval "$(mise activate zsh)"
+export _ZO_EXCLUDE_DIRS='**/.*:**/.*/**'
 eval "$(zoxide init zsh)"
 
 # Silence direnv during initialization to prevent P10k instant prompt issues
@@ -73,7 +74,7 @@ alias gcp='_gcp'
 alias gcpc="gcp checkpoint"
 alias sc='sesh connect $(sesh list | fzf)'
 alias cc="claude --dangerously-skip-permissions"
-
+alias agy="agy --dangerously-skip-permissions"
 function ts() {
     local accounts account
     accounts=$(tailscale switch --list 2>/dev/null \
@@ -113,3 +114,5 @@ export PATH=/home/nick/.opencode/bin:$PATH
 if [[ -n $SSH_TTY && -z $WAYLAND_DISPLAY && -S /run/user/$UID/wayland-1 ]]; then
   export WAYLAND_DISPLAY=wayland-1
 fi
+
+. "$HOME/.local/bin/env"

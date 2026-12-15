@@ -1,0 +1,14 @@
+#!/bin/bash
+
+[[ -f ~/.config/user-dirs.dirs ]] && source ~/.config/user-dirs.dirs
+SCREENSHOT_DIR="${OMARCHY_SCREENSHOT_DIR:-${XDG_PICTURES_DIR:-$HOME/Pictures}}"
+
+latest=$(ls -t "$SCREENSHOT_DIR"/*.png 2>/dev/null | head -1)
+
+if [[ -z "$latest" ]]; then
+  notify-send "No screenshot found" "No .png files in $SCREENSHOT_DIR" -u normal -t 3000
+  exit 1
+fi
+
+wl-copy --type image/png < "$latest"
+notify-send "Screenshot copied to clipboard" "$(basename "$latest")" -t 2000

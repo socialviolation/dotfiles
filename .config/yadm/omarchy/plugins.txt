@@ -1,0 +1,3 @@
+quickshell.spotify https://github.com/stappmus/Omarchy-Spotify.git 6c3af3d96aae1e967618ee0ee19dbd1dbcbc2e5c
+shavanced.notification-center https://github.com/Shavanced/omarchy-notification-center-plugin.git 7050b310a18ab37c38e2d7d03c16c288692fc963
+tmn73.calendar https://github.com/tmn73/omarchy-calendar e14d54254c3852cef09d6e802692e2838cecfbdc

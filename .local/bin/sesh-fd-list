@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# sesh-fd-list: wraps fd for use in sesh-with-status fzf popup
+# Outputs tab-formatted lines: <path>\t<path> to match sesh-with-status format
+fd -H -d 2 -t d -E .Trash . ~ | while IFS= read -r line; do
+    printf '%s\t%s\n' "$line" "$line"
+done
