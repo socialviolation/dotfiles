@@ -8,13 +8,15 @@ export SAVEHIST=10000
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_FIND_NO_DUPS
 
-export PATH=$HOME/bin:/usr/local/bin:/snap/bin:/opt/bin:$PATH
+export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:/snap/bin:/opt/bin:$PATH
 typeset -U path PATH
-. "$HOME/.powerlevel10k/powerlevel10k.zsh-theme"
+[[ -r ~/.powerlevel10k/powerlevel10k.zsh-theme ]] && source ~/.powerlevel10k/powerlevel10k.zsh-theme
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-source $ZSH/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-source $ZSH/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
+for plugin in fast-syntax-highlighting zsh-autosuggestions; do
+  [[ -r $ZSH/plugins/$plugin/$plugin.plugin.zsh ]] && source $ZSH/plugins/$plugin/$plugin.plugin.zsh
+done
+unset plugin
 fpath=($ZSH/plugins/zsh-completions/src $fpath)
 autoload -Uz compinit
 fresh_dump=(~/.zcompdump(N.mh-24))
@@ -25,16 +27,16 @@ else
 fi
 unset fresh_dump
 
-eval "$(mise activate zsh)"
+(( $+commands[mise] )) && eval "$(mise activate zsh)" && eval "$(mise hook-env -s zsh)" && rehash
 export _ZO_EXCLUDE_DIRS='**/.*:**/.*/**'
-eval "$(zoxide init zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
 # Silence direnv during initialization to prevent P10k instant prompt issues
 typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
 export DIRENV_LOG_FORMAT=
-eval "$(direnv hook zsh)"
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
 unset DIRENV_LOG_FORMAT
-source <(fzf --zsh)
+(( $+commands[fzf] )) && source <(fzf --zsh 2>/dev/null)
 export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border'
 export FZF_CTRL_T_OPTS="
   --preview 'bat -n --color=always {}'
@@ -57,7 +59,7 @@ function _gcp() {
     git add . && git commit -m "$1" && git push
 }
 
-alias ls="eza"
+(( $+commands[eza] )) && alias ls="eza"
 alias :q="exit"
 alias da="direnv allow"
 alias lg="lazygit"
