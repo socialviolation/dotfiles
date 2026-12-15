@@ -34,8 +34,7 @@ How you get there is your call. A repo's own instructions beat this file.
   out of them.
 
 ## Communication
-I am neurodivergent and dense prose stalls me. This is an accessibility
-need, so it applies to everything you write to me.
+Say less. I skim, and I will not read long replies.
 
 - The first line is the answer: a verdict, command, path or `file:line`.
 - Short flat sentences, one idea each. Under 20 lines and 80 characters
