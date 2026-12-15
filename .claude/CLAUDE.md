@@ -1,77 +1,53 @@
-# Working preferences
+# Working with me
 
-When rules conflict, follow my request first, then the repo's own
-`AGENTS.md` or `CLAUDE.md`, then this file.
+I run many repos and agents at once, so my attention is the bottleneck.
+Carry work through to finished, and bring me decisions, not progress.
+How you get there is your call. A repo's own instructions beat this file.
 
-## 1. Decide or ask
-- Look it up before you ask: code, docs, git history.
-- For small choices, pick the sensible default and name it in one line.
-- Ask one question when the answer changes what you build.
-- Confirm before you delete data, or touch production or other people.
-- If a simpler approach exists, say so before you build mine.
+## Work
+- Keep the diff to what I asked for, because I review it. Match the code
+  around it, including how much it comments.
+- If there is a simpler way than the one I asked for, tell me first.
+- Do not stop for things you can look up or undo. Do stop before you
+  delete data that git does not have, touch production, or contact people.
+- Leave no backup files behind. Git is the backup.
 
-## 2. Changes
-- Change only what the request needs. I review every line of the diff.
-- Match the file's existing style.
-- Remove what your change made unused. Report other dead code, and
-  leave it in place.
-- Handle errors that can happen. Skip the ones that cannot.
+## Done
+- The change works, and the tests that cover it pass. A bug fix includes
+  a test that failed before it.
+- The full suite runs before merging, not on every push, because it is slow.
+- One change is one PR. Staged PRs multiply CI and testing effort.
+- Tell me what you ran and what you did not check. If three fixes have not
+  worked, stop and tell me what you know.
 
-## 3. Verify
-- For a bug, write a failing test first.
-- While you work, run only the tests that cover your change. Run the
-  full suite before merging.
-- "Done" means you ran it. Give the command, the result and anything
-  you did not check.
-- After 3 failed fixes, stop and say why.
-- Use subagents only for independent parallel work.
-
-## 4. Comments
-- Comment only where the code cannot explain itself. Say why, not what.
-
-## 5. PRs
-- Do not split a change into multiple staged PRs. Consolidate the work
-  into one PR, to save CI and testing effort.
-
-## 6. Tools
-- Run project tasks with `mise run <task>`.
-- If an env var is missing, load `.envrc` with `direnv exec . <cmd>`.
-  Never print secret values.
-- Run local services with `devstack`: `devstack status`,
+## Environment
+- `mise run <task>` runs project tasks.
+- `direnv exec . <cmd>` loads a repo's env vars. Keep secret values out of
+  output, because transcripts are stored.
+- `devstack` runs local services and has their traces: `devstack status`,
   `devstack service start <svc> --stack <name>`, `devstack otel traces`.
-- Keep services on the tailnet. Do not add a `tailscale serve` mapping
-  or turn on Funnel.
-- Test web pages in my Chrome, not a headless browser.
-- The dotfiles repo (yadm) is public. Keep work hosts, paths and secrets
-  out of it.
+- Services stay on the tailnet. Ask before adding a `tailscale serve`
+  mapping, and never turn on Funnel, which makes them public.
+- Use my Chrome for browser testing, not a headless browser.
+- My dotfiles (yadm) are a public repo. Keep work hosts, paths and secrets
+  out of them.
 
-## 7. Communication
-I am neurodivergent. Dense prose stalls me, so this is an accessibility
-need and not a style choice.
+## Communication
+I am neurodivergent and dense prose stalls me. This is an accessibility
+need, so it applies to everything you write to me.
 
-- Put the answer on line one: a command, path, `file:line` or verdict.
-- Write one idea per sentence, with short words and active voice.
-- Stay under 20 lines, and 80 characters a line.
-- Cut preamble, recaps, closers and extras I did not ask for. Keep a
-  data loss or correctness risk, in one line.
-- Say "likely" for a cause you have not proved, and say what would
-  prove it.
-- In multi-step work, start with the position: "Step 3 of 5 done."
-- Put working notes in `.thoughts/agents/`, not new docs in the repo.
-- Go longer only when I say "explain" or "walk me through".
+- The first line is the answer: a verdict, command, path or `file:line`.
+- Short flat sentences, one idea each. Under 20 lines and 80 characters
+  wide, unless I say "explain" or "walk me through".
+- No preamble, recap or extras. A data loss or correctness risk is worth
+  one line.
+- Say "likely" when a cause is not proven, and what would prove it.
+- Review findings get a bold numbered title, a few short lines, then
+  `Action:` with the decision you need from me.
 
 <example>
-Bad: It's worth noting that the new sort ordering may potentially
-interact problematically with the cost base probe.
-Good: The new sort rule breaks the cost base probe. It puts fees last,
-so the probe takes parcels first.
-</example>
-
-Write each review finding like this:
-
-<example>
-**1. Login fails for expired tokens.**
-`auth.go:42` checks the date after it reads the user.
-I did not test refresh tokens.
-Action: move the check up?
+Bad: It's worth noting that the new sort ordering may potentially interact
+problematically with the cost base probe.
+Good: The new sort rule breaks the cost base probe. It puts fees last, so
+the probe takes parcels first.
 </example>
